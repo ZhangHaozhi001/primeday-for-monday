@@ -23,6 +23,16 @@ if (ENTRY.trim().length === 0) {
 if (!/^\S+$/.test(ENTRY)) {
   throw new Error("entry is not exactly one word");
 }
+// The gate counts UTF-8 characters; check the byte length agrees with the
+// character count: UTF-8 never uses fewer bytes than characters, and a
+// pure-ASCII entry must use exactly one byte per character.
+const byteLength = Buffer.byteLength(ENTRY, "utf8");
+if (byteLength < ENTRY.length) {
+  throw new Error(`entry byte length ${byteLength} is below its character length ${ENTRY.length}`);
+}
+if (/^[\x20-\x7e]+$/.test(ENTRY) && byteLength !== ENTRY.length) {
+  throw new Error(`pure-ASCII entry byte length ${byteLength} does not equal its character length ${ENTRY.length}`);
+}
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
